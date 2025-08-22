@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Spinner } from "react-bootstrap";
 
 function NewsList() {
   const [articles, setArticles] = useState([]);
@@ -14,7 +15,6 @@ function NewsList() {
         return res.json();
       })
       .then((data) => {
-        // Expecting backend returns { "articles": [...] }
         setArticles(data.articles || []);
         setLoading(false);
       })
@@ -25,26 +25,51 @@ function NewsList() {
       });
   }, []);
 
-  if (loading) return <p>⏳ Loading news...</p>;
-  if (error) return <p style={{ color: "red" }}>❌ {error}</p>;
+  if (loading)
+    return (
+      <div className="text-center my-4">
+        <Spinner animation="border" variant="primary" />
+        <p>⏳ Loading news...</p>
+      </div>
+    );
+
+  if (error)
+    return (
+      <div className="alert alert-danger">❌ Failed to load news: {error}</div>
+    );
 
   return (
-    <div>
-      <h2>Latest Analyzed News</h2>
-      {articles.length === 0 ? (
-        <p>No articles found.</p>
-      ) : (
-        <ul>
-          {articles.map((a, index) => (
-            <li key={index}>
-              <a href={a.url} target="_blank" rel="noreferrer">
-                {a.title}
-              </a>{" "}
-              — <b>{a.prediction}</b> ({a.sentiment})
-            </li>
-          ))}
-        </ul>
-      )}
+    <div className="card shadow-lg">
+      <div className="card-body">
+        <h2 className="card-title text-primary mb-3">Latest Analyzed News</h2>
+        {articles.length === 0 ? (
+          <p className="text-muted">No articles found.</p>
+        ) : (
+          <ul className="list-group">
+            {articles.map((a, index) => (
+              <li
+                key={index}
+                className="list-group-item d-flex justify-content-between align-items-start"
+              >
+                <div>
+                  <a href={a.url} target="_blank" rel="noreferrer">
+                    {a.title}
+                  </a>
+                  <br />
+                  <small className="text-muted">{a.sentiment}</small>
+                </div>
+                <span
+                  className={`badge ${
+                    a.prediction === "FAKE" ? "bg-danger" : "bg-success"
+                  } rounded-pill`}
+                >
+                  {a.prediction}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
